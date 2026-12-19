@@ -30,6 +30,7 @@ everything sits under "Unreleased" until the first tagged version.
 - **Modes**: `quarantine` (default; a hostile fresh clone's files are moved aside, never deleted, and `guard release` puts them back), `warn` (print only), `block` (also deletes a hostile fresh clone's files; history stays in `.git`).
 - `guard install` never overwrites existing hooks: it refuses unless `--chain` is given, then runs guard first and your previous hooks after, with the same stdin. `guard uninstall` restores `core.hooksPath` and removes only what it added.
 - `guard doctor`: reports hooks, chaining, mode, ignore-file problems, npm `ignore-scripts`, and plaintext tokens in `~/.npmrc` (never prints values).
+- `packages/cli/scripts/demo.sh`: a sandboxed walkthrough (install, clean pull, hostile pull, hostile clone, doctor, uninstall) that never touches the real git config.
 - 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
 
 ### Changed
