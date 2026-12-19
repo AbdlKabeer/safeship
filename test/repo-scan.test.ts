@@ -12,6 +12,9 @@ process.env.GIT_CONFIG_GLOBAL = '/dev/null';
 process.env.GIT_CONFIG_NOSYSTEM = '1';
 Object.assign(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' });
 
+// Synthetic loader marker, assembled at runtime so this file does not contain it (the scanner must scan clean on itself).
+const MARK = ['global', "['_", "V'] = '8-123-1';"].join('');
+
 const rules = loadRules(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'repo-scan', 'rules'));
 const sh = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, stdio: 'pipe' }).toString().trim();
 
@@ -43,7 +46,7 @@ test('clean change is allowed', () => {
 
 test('diff: loader marker is blocked, with file and line', () => {
   const d = repo({ 'a.js': 'x\n' });
-  const [b, h] = commit(d, { 'config.js': "module.exports = {};\nglobal['_V'] = '8-123-1';\n" });
+  const [b, h] = commit(d, { 'config.js': `module.exports = {};\n${MARK}\n` });
   const r = scanDiff(d, b, h, { rules });
   assert.equal(r.verdict, 'block');
   const f = r.findings.find((x) => x.rule === 'RS-001')!;
@@ -71,7 +74,7 @@ test('diff: deleted files and lockfiles are not flagged', () => {
   const d = repo({ 'init': 'x', 'package-lock.json': '{}' });
   sh(d, 'rm', '-q', 'init');
   const base = sh(d, 'rev-parse', 'HEAD'); sh(d, 'commit', '-qm', 'del');
-  const [b, h] = commit(d, { 'package-lock.json': `{"x":"${'child_process exec '.repeat(30)}"}` });
+  const [b, h] = commit(d, { 'package-lock.json': `{"x":"${MARK.repeat(30)}"}` });
   assert.equal(scanDiff(d, base, sh(d, 'rev-parse', 'HEAD~1'), { rules }).findings.length, 0);
   assert.equal(scanDiff(d, b, h, { rules }).findings.length, 0); cleanup(d);
 });
@@ -96,7 +99,7 @@ test('tree: fresh-clone style scan finds init, api.js and a disguised font', () 
 
 test('worktree: scans files on disk and skips node_modules', () => {
   const d = repo({ 'ok.js': 'x\n' });
-  put(d, { 'api.js': 'module.exports = 1;\n', 'node_modules/evil/api.js': "global['_V']='1-100-1'\n", 'build.config.js': `const a = 1;${' '.repeat(220)}require('b');\n` });
+  put(d, { 'api.js': 'module.exports = 1;\n', 'node_modules/evil/api.js': `${MARK}\n`, 'build.config.js': `const a = 1;${' '.repeat(220)}require('b');\n` });
   const r = scanWorktree(d, { rules });
   assert.deepEqual(ids(r), ['RS-009', 'RS-013']); cleanup(d);
 });
@@ -128,4 +131,11 @@ test('performance: a 5,000-line diff scans in under 2s', () => {
   const [b, h] = commit(d, { 'src/big.js': body });
   const r = scanDiff(d, b, h, { rules });
   assert.equal(r.findings.length, 0); assert.ok(r.ms < 2000, `took ${r.ms}ms`); cleanup(d);
+});
+
+test('safeship scans clean on itself (no rule, example, test or doc trips the scanner)', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const r = scanWorktree(root, { rules });
+  assert.deepEqual(r.findings.map((f) => `${f.rule} ${f.subject.path}:${f.evidence.line ?? ''}`), []);
+  assert.equal(r.verdict, 'allow');
 });

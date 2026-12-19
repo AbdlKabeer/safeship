@@ -23,7 +23,7 @@ test examples; run `npm run check:rules`.
 
 - Public RPC hosts (blastapi, drpc, publicnode) were hard failures. They are legitimate services, so they are now RS-003: medium severity, low confidence, warn only.
 - The specific IP range, wallet and URL path stay as high-confidence RS-002.
-- `new Function(` stays excluded in test files, as before.
+- The dynamic-code-constructor rule (RS-006) stays excluded in test files, as before.
 - Every rule now has an ID, a plain-English reason, and examples that run in CI.
 
 ## Day 2 notes: engine behaviour

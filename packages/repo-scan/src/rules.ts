@@ -67,11 +67,34 @@ export function compile(rule: Rule): RegExp {
   return new RegExp(rule.pattern, rule.flags ?? '');
 }
 
+/**
+ * On disk, a rule's `pattern` and its examples may be written as arrays of fragments (`parts`).
+ * They are joined when loaded. This keeps the rule files from containing the very strings they detect,
+ * so the scanner does not flag its own repository (see the self-scan test).
+ */
+interface RawExample { text?: string; parts?: string[]; path?: string }
+type RawRule = Omit<Rule, 'pattern' | 'shouldMatch' | 'shouldNotMatch'> & {
+  pattern: string | string[];
+  shouldMatch: RawExample[];
+  shouldNotMatch: RawExample[];
+};
+
+const joinExample = (e: RawExample): RuleExample => ({ text: e.parts ? e.parts.join('') : (e.text ?? ''), ...(e.path ? { path: e.path } : {}) });
+
+export function normalizeRule(r: RawRule): Rule {
+  return {
+    ...r,
+    pattern: Array.isArray(r.pattern) ? r.pattern.join('') : r.pattern,
+    shouldMatch: (r.shouldMatch ?? []).map(joinExample),
+    shouldNotMatch: (r.shouldNotMatch ?? []).map(joinExample),
+  };
+}
+
 export function loadRules(dir: string): Rule[] {
   const rules: Rule[] = [];
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
-    const parsed = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { rules: Rule[] };
-    rules.push(...parsed.rules);
+    const parsed = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { rules: RawRule[] };
+    rules.push(...parsed.rules.map(normalizeRule));
   }
   return rules;
 }

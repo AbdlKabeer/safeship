@@ -16,6 +16,7 @@ Scans what a `git pull`, clone or branch switch is about to bring in, without ch
 
 - Three scan modes: `diff` (an incoming change), `tree` (a whole revision, e.g. a fresh clone) and `worktree` (files already on disk).
 - 18 data-driven rules in [`packages/repo-scan/rules`](packages/repo-scan/rules). Each rule has an ID, a plain-English reason and its own should-match / should-not-match examples that run in CI.
+- Rule files store detection strings as split fragments so the scanner scans its own repo clean (checked by a test).
 - Each finding has a severity, a confidence and a default action: `warn`, `quarantine` or `block`.
 - An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
 - Local only: your source code is never sent anywhere.

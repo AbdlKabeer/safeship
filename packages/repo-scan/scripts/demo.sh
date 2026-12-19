@@ -12,7 +12,7 @@ echo 'export const a = 2;' > app.js; git commit -qam normal
 $CLI diff "$BASE" HEAD; echo "exit=$?"; GOOD=$(git rev-parse HEAD)
 
 echo; echo "### 2. A 'pull' that brings in synthetic malware markers (expect BLOCK, exit 1)"
-printf "module.exports = {};\nglobal['_V'] = '8-123-1';\n" > config.js
+printf "module.exports = {};\nglobal['%s'] = '8-123-1';\n" "_V" > config.js
 mkdir -p .vscode; echo '{"tasks":[{"runOptions":{"runOn":"folderOpen"}}]}' > .vscode/tasks.json
 printf '{"scripts":{"postinstall":"node ./setup.js"}}\n' > package.json
 git add -A; git commit -qm 'suspicious'

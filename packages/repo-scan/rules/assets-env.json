@@ -49,7 +49,10 @@
       "why": "Attacker repos ship a .env with a key their loader reads to authenticate to its command server.",
       "shouldMatch": [
         {
-          "text": "AUTH_API_KEY=A1b2A1b2A1b2A1b2A1b2A1b2",
+          "parts": [
+            "AUTH_API_KEY=A1b2A",
+            "1b2A1b2A1b2A1b2A1b2"
+          ],
           "path": ".env"
         }
       ],
