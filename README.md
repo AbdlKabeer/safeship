@@ -86,6 +86,10 @@ apps/ingest/             Runtime Guard ingest service
 docs/threat-catalogue.md what we defend against, and known gaps
 ```
 
+## Changelog
+
+Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
+
 ## Reporting a vulnerability
 
 Please do not post exploit details in a public issue. Open an issue that only asks for a private channel, and the maintainer will reply.
