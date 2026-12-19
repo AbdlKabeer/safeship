@@ -1,0 +1,95 @@
+# safeship
+
+Security for small engineering teams. Guard the developer, the repo and the running API, without an enterprise price tag or a security team.
+
+> **Status: early, built in public.** Repo Guard's scan engine and Runtime Guard's first version work and are tested. The git hooks that run the scanner automatically, and the installable `guard` CLI, are not built yet. See the [roadmap](#roadmap).
+
+## Why
+
+Most breaches at small companies are not clever. A "take-home test" repo that steals your keys when you run it. A bot guessing passwords. A fake "payment successful" webhook. One user quietly looping through other users' order IDs. safeship is a set of small, focused guards for these.
+
+## What is in here
+
+### Repo Guard: check code before you run it
+
+Scans what a `git pull`, clone or branch switch is about to bring in, without checking anything out and without ever executing project code.
+
+- Three scan modes: `diff` (an incoming change), `tree` (a whole revision, e.g. a fresh clone) and `worktree` (files already on disk).
+- 18 data-driven rules in [`packages/repo-scan/rules`](packages/repo-scan/rules). Each rule has an ID, a plain-English reason and its own should-match / should-not-match examples that run in CI.
+- Each finding has a severity, a confidence and a default action: `warn`, `quarantine` or `block`.
+- An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
+- Local only: your source code is never sent anywhere.
+
+### Runtime Guard: watch a live API
+
+- Webhook signature and replay verification for Paystack, Flutterwave and Stripe, plus a generic HMAC verifier.
+- Detectors for broken object-level authorization (IDOR), brute force and credential stuffing, OTP abuse, and scraping.
+- An ingest service and an Express middleware that fails open: if the guard is down, your API keeps working.
+
+Runtime Guard state is in memory only for now. It is not production-ready.
+
+## Try it
+
+Requires Node 22.18 or newer (it runs TypeScript directly).
+
+```bash
+git clone https://github.com/AbdlKabeer/safeship.git
+cd safeship
+npm install
+
+# validate the rules and run every rule against its own examples
+npm run check:rules
+
+# run the tests
+npm test
+
+# build a throwaway repo from harmless synthetic files and scan it three ways
+bash packages/repo-scan/scripts/demo.sh
+```
+
+Scan a repo you already have:
+
+```bash
+cd /path/to/some/repo
+node /path/to/safeship/packages/repo-scan/src/cli.ts tree HEAD
+node /path/to/safeship/packages/repo-scan/src/cli.ts diff <base> <head>
+node /path/to/safeship/packages/repo-scan/src/cli.ts worktree .
+```
+
+Exit code is `1` only for a `quarantine` or `block` verdict, so warnings do not interrupt normal use. Add `--json` for the machine-readable finding format.
+
+## What this is not
+
+- It is **signature and heuristic based**. It catches known loader patterns, obfuscation tricks and auto-run traps. A new campaign with different markers can pass. It reduces risk; it does not guarantee a repo is safe.
+- It does not yet check dependency lockfiles, typosquatted packages or CI workflows. That is next.
+- It does not replace code review, MFA, or keeping tokens out of plaintext files.
+
+False positives matter as much as misses. If a rule flags something legitimate, please open an issue with the rule ID and the (non-sensitive) file context.
+
+## Roadmap
+
+1. **Now:** scan engine, rules, ignore file (done).
+2. **Next:** git hooks and a `guard` CLI (`install`, `uninstall`, `safe-pull`, `safe-clone`, `doctor`) so scanning happens automatically and rolls back a bad pull. Quarantine by default.
+3. Dependency and lockfile checks.
+4. A shared alert pipeline, persistent storage and a dashboard.
+5. A GitHub App for pull request and dependency scanning.
+
+## Layout
+
+```
+packages/core/           shared finding format
+packages/repo-scan/      Repo Guard: rules, engine, scanner CLI
+packages/webhook-guard/  webhook verifiers
+packages/detectors/      Runtime Guard detectors
+packages/sdk-express/    Express middleware
+apps/ingest/             Runtime Guard ingest service
+docs/threat-catalogue.md what we defend against, and known gaps
+```
+
+## Reporting a vulnerability
+
+Please do not post exploit details in a public issue. Open an issue that only asks for a private channel, and the maintainer will reply.
+
+## License
+
+[MIT](LICENSE)
