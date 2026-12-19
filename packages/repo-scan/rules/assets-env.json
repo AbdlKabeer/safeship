@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "flags": "",
+      "include": [
+        "**/*.{woff,woff2,ttf,eot,otf,png,jpg,jpeg,gif,ico}"
+      ],
+      "exclude": [],
+      "threats": [
+        "T1"
+      ],
+      "id": "RS-015",
+      "title": "Font or image file contains script text",
+      "kind": "asset",
+      "severity": "critical",
+      "confidence": "high",
+      "action": "block",
+      "pattern": "(global|require|function|eval|import)[ (\\[]",
+      "why": "Real font and image files are binary data. Readable code in the first bytes means a script is disguised as an asset.",
+      "shouldMatch": [
+        {
+          "text": "..binary.. global[ \"x\" ] .."
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "..binary.. \u0000\u0001 .."
+        }
+      ]
+    },
+    {
+      "flags": "",
+      "include": [
+        "**/.env",
+        "**/.env.*"
+      ],
+      "exclude": [],
+      "threats": [
+        "T1"
+      ],
+      "id": "RS-016",
+      "title": "Planted API key in committed .env",
+      "kind": "content",
+      "severity": "high",
+      "confidence": "medium",
+      "action": "quarantine",
+      "pattern": "AUTH_API_KEY *= *[A-Za-z0-9+/=]{20,}",
+      "why": "Attacker repos ship a .env with a key their loader reads to authenticate to its command server.",
+      "shouldMatch": [
+        {
+          "text": "AUTH_API_KEY=A1b2A1b2A1b2A1b2A1b2A1b2",
+          "path": ".env"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "AUTH_API_KEY=changeme",
+          "path": ".env"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "name": "@safeship/repo-scan", "version": "0.0.0", "type": "module", "license": "MIT", "main": "src/index.ts" }

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "flags": "",
+      "include": [],
+      "exclude": [],
+      "threats": [
+        "T1",
+        "T4"
+      ],
+      "id": "RS-010",
+      "title": "Editor automation file changed",
+      "kind": "path",
+      "severity": "high",
+      "confidence": "medium",
+      "action": "quarantine",
+      "pattern": "^\\.vscode/(tasks|settings|launch)\\.json$",
+      "why": "VS Code/Cursor tasks can run commands the moment a folder is opened (runOn: folderOpen), before you read any code.",
+      "shouldMatch": [
+        {
+          "text": ".vscode/tasks.json"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": ".vscode/extensions.json"
+        },
+        {
+          "text": "src/.vscode-notes.md"
+        }
+      ]
+    },
+    {
+      "flags": "",
+      "include": [],
+      "exclude": [],
+      "threats": [
+        "T4"
+      ],
+      "id": "RS-011",
+      "title": "Repo-provided git hook directory changed",
+      "kind": "path",
+      "severity": "medium",
+      "confidence": "low",
+      "action": "warn",
+      "pattern": "^\\.(husky|githooks)/",
+      "why": "Hooks in .husky/.githooks run on your machine during git commands once they are enabled. Very common in normal projects (husky), so this only warns: read the hook before enabling it. Not active when a global hooksPath is set.",
+      "shouldMatch": [
+        {
+          "text": ".husky/pre-commit"
+        },
+        {
+          "text": ".githooks/post-merge"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "docs/husky.md"
+        }
+      ]
+    },
+    {
+      "flags": "",
+      "include": [],
+      "exclude": [
+        "**/gradlew.bat",
+        "gradlew.bat"
+      ],
+      "threats": [
+        "T1"
+      ],
+      "id": "RS-012",
+      "title": "Unusual executable-style file",
+      "kind": "path",
+      "severity": "medium",
+      "confidence": "medium",
+      "action": "warn",
+      "pattern": "\\.(lkf|bat)$",
+      "why": "Files with these extensions are rarely part of a normal web or API project but show up in malicious repos.",
+      "shouldMatch": [
+        {
+          "text": "setup.bat"
+        },
+        {
+          "text": "data/payload.lkf"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "src/batch.js"
+        },
+        {
+          "text": "android/gradlew.bat"
+        },
+        {
+          "text": "gradlew.bat"
+        }
+      ]
+    },
+    {
+      "flags": "",
+      "include": [],
+      "exclude": [],
+      "threats": [
+        "T1"
+      ],
+      "id": "RS-013",
+      "title": "Root-level api.js loader",
+      "kind": "path",
+      "severity": "medium",
+      "confidence": "low",
+      "action": "warn",
+      "pattern": "^api\\.js$",
+      "why": "A root api.js is where one known loader family keeps its entry point. Common name, so low confidence on its own.",
+      "shouldMatch": [
+        {
+          "text": "api.js"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "src/api.js"
+        },
+        {
+          "text": "api.json"
+        }
+      ]
+    },
+    {
+      "flags": "",
+      "include": [],
+      "exclude": [],
+      "threats": [
+        "T1"
+      ],
+      "id": "RS-014",
+      "title": "Extensionless file named \"init\"",
+      "kind": "path",
+      "severity": "medium",
+      "confidence": "medium",
+      "action": "warn",
+      "pattern": "(^|/)init$",
+      "why": "An executable-looking file called init with no extension is used by a known loader family to hide its payload.",
+      "shouldMatch": [
+        {
+          "text": "init"
+        },
+        {
+          "text": "server/init"
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "init.js"
+        },
+        {
+          "text": "src/initialize"
+        }
+      ]
+    }
+  ]
+}
