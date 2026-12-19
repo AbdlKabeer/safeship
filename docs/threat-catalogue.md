@@ -34,6 +34,13 @@ test examples; run `npm run check:rules`.
 - **Caps:** files over 1 MB are not line-scanned, at most 3 findings per rule per file, evidence snippets are cut to about 160 chars.
 - **Exit code:** 1 only for `quarantine` or `block` verdicts; warn-only results exit 0 so day-to-day git use isn't interrupted.
 
+## Day 3 notes: hooks and rollback
+
+- **Entry points covered:** pull/merge, `pull --rebase`, branch switch, fresh clone, cherry-pick, and `reset --hard/--keep/--merge`. The first rollback is `reset --keep` so uncommitted work is preserved.
+- **Known window:** a hook runs after files are written, so rollback happens a moment after checkout. `guard safe-pull` and `guard safe-clone` scan *before* anything is written; prefer them for untrusted sources, and never open an untrusted folder in an editor before it has been scanned.
+- **Not covered:** a repo opened in an IDE before any git command, downloaded zip files, `npx`/`npm create`, Docker builds, CI, Windows.
+- **A repo's own hooks** (`.husky`) are inert while a global `core.hooksPath` is set.
+
 ### False positives found by scanning real repos (and fixed)
 | Rule | Cause | Fix |
 |---|---|---|

@@ -25,7 +25,15 @@ everything sits under "Unreleased" until the first tagged version.
 - `docs/threat-catalogue.md`: the attacks we target, which rules cover them, and known gaps.
 - MIT license, README.
 
+- **`guard` CLI** (`packages/cli`): `install [--chain]`, `uninstall`, `doctor`, `mode`, `scan`, `safe-pull`, `safe-clone`, `release`.
+- **Git hooks that act automatically.** After a pull, merge, rebase, branch switch, fresh clone, cherry-pick or `git reset --hard/--keep/--merge`, the incoming change is scanned and a hostile one is rolled back. Rejected commits are kept under `refs/guard/quarantine/` for review.
+- **Modes**: `quarantine` (default; a hostile fresh clone's files are moved aside, never deleted, and `guard release` puts them back), `warn` (print only), `block` (also deletes a hostile fresh clone's files; history stays in `.git`).
+- `guard install` never overwrites existing hooks: it refuses unless `--chain` is given, then runs guard first and your previous hooks after, with the same stdin. `guard uninstall` restores `core.hooksPath` and removes only what it added.
+- `guard doctor`: reports hooks, chaining, mode, ignore-file problems, npm `ignore-scripts`, and plaintext tokens in `~/.npmrc` (never prints values).
+- 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
+
 ### Changed
+- Hooks use cheap shell checks so ordinary `git commit` and `git checkout` do not start the scanner.
 - Tuned rules after scanning real repositories for false positives:
   - RS-003 (blockchain RPC hosts) is now warn-only, low confidence, split out from the specific known-bad indicators in RS-002.
   - RS-006 ignores the common `new Function("return this")()` bundler shim.
@@ -40,6 +48,5 @@ everything sits under "Unreleased" until the first tagged version.
 - `main` is protected against force pushes and deletion.
 
 ### Not yet built
-- Git hooks and the `guard` CLI (`install`, `uninstall`, `safe-pull`, `safe-clone`, `doctor`): the pieces that scan
-  automatically and roll back a bad pull.
+- macOS and Linux only; Windows is untested.
 - Dependency and lockfile checks, GitHub App, dashboard, persistent storage.

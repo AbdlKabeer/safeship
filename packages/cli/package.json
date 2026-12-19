@@ -1,0 +1,8 @@
+{
+  "name": "@safeship/cli",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "guard": "src/guard.ts" },
+  "dependencies": { "@safeship/repo-scan": "*" }
+}

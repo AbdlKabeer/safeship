@@ -2,7 +2,7 @@
 
 Security for small engineering teams. Guard the developer, the repo and the running API, without an enterprise price tag or a security team.
 
-> **Status: early, built in public.** Repo Guard's scan engine and Runtime Guard's first version work and are tested. The git hooks that run the scanner automatically, and the installable `guard` CLI, are not built yet. See the [roadmap](#roadmap).
+> **Status: early, built in public.** Repo Guard now scans and rolls back automatically through git hooks (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
 
 ## Why
 
@@ -19,6 +19,7 @@ Scans what a `git pull`, clone or branch switch is about to bring in, without ch
 - Rule files store detection strings as split fragments so the scanner scans its own repo clean (checked by a test).
 - Each finding has a severity, a confidence and a default action: `warn`, `quarantine` or `block`.
 - An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
+- **Automatic protection:** `guard install` adds global git hooks. After a pull, merge, rebase, branch switch, fresh clone, cherry-pick or `git reset --hard`, the incoming change is scanned and a hostile one is rolled back. Rejected commits are kept under `refs/guard/quarantine/` so you can review them.
 - Local only: your source code is never sent anywhere.
 
 ### Runtime Guard: watch a live API
@@ -48,6 +49,20 @@ npm test
 bash packages/repo-scan/scripts/demo.sh
 ```
 
+### Install the git hooks
+
+```bash
+npm run guard -- doctor              # see what protects this machine
+npm run guard -- install             # set up global git hooks
+npm run guard -- install --chain     # use this if you already have a global core.hooksPath
+npm run guard -- mode                # quarantine (default), warn or block
+npm run guard -- uninstall           # restores your git config exactly
+```
+
+Modes: `quarantine` (default) rolls a bad pull back and, for a bad fresh clone, moves the files aside (nothing is deleted; `guard release` puts them back). `warn` only prints. `block` also deletes a bad fresh clone's files (history stays in `.git`).
+
+Not ready to install hooks? `guard safe-pull` and `guard safe-clone <url>` scan first and only merge or check out if clean.
+
 Scan a repo you already have:
 
 ```bash
@@ -69,9 +84,9 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 
 ## Roadmap
 
-1. **Now:** scan engine, rules, ignore file (done).
-2. **Next:** git hooks and a `guard` CLI (`install`, `uninstall`, `safe-pull`, `safe-clone`, `doctor`) so scanning happens automatically and rolls back a bad pull. Quarantine by default.
-3. Dependency and lockfile checks.
+1. Scan engine, rules, ignore file (done).
+2. Git hooks and the `guard` CLI (done): automatic scanning and rollback, quarantine by default.
+3. **Next:** dependency and lockfile checks.
 4. A shared alert pipeline, persistent storage and a dashboard.
 5. A GitHub App for pull request and dependency scanning.
 
@@ -80,6 +95,7 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 ```
 packages/core/           shared finding format
 packages/repo-scan/      Repo Guard: rules, engine, scanner CLI
+packages/cli/            the `guard` command and git hooks
 packages/webhook-guard/  webhook verifiers
 packages/detectors/      Runtime Guard detectors
 packages/sdk-express/    Express middleware

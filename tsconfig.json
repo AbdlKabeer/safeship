@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages/core/src", "packages/repo-scan/src", "packages/repo-scan/scripts", "test/**/*.ts"]
+  "include": ["packages/core/src", "packages/repo-scan/src", "packages/repo-scan/scripts", "packages/cli/src", "test/**/*.ts"]
 }
