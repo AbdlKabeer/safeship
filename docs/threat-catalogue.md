@@ -41,6 +41,21 @@ test examples; run `npm run check:rules`.
 - **Not covered:** a repo opened in an IDE before any git command, downloaded zip files, `npx`/`npm create`, Docker builds, CI, Windows.
 - **A repo's own hooks** (`.husky`) are inert while a global `core.hooksPath` is set.
 
+## Day 4 notes: dependencies and startup scripts
+
+| Rule | Catches | Default |
+|---|---|---|
+| RS-022 | `init` loader in a dev/start/test script | quarantine |
+| RS-023 | startup file changed to run commands | quarantine |
+| RS-101 | git dependency | warn |
+| RS-102 | raw URL dependency | quarantine |
+| RS-103 | lockfile host not a registry and not already in use | quarantine (warn on fresh scans) |
+| RS-104 | same version, different integrity hash | quarantine |
+| RS-105 | new dependency with an install script | warn |
+| RS-106 | likely typosquat | quarantine (warn on fresh scans) |
+
+Still open: code inside installed packages, plain readable malicious code in application source, non-JavaScript ecosystems.
+
 ### False positives found by scanning real repos (and fixed)
 | Rule | Cause | Fix |
 |---|---|---|

@@ -7,6 +7,8 @@ everything sits under "Unreleased" until the first tagged version.
 ## [Unreleased]
 
 ### Added
+- **Dependency and lockfile checks** (offline; no package names leave the machine), for `package.json`, `package-lock.json`, `yarn.lock` and `pnpm-lock.yaml`: git and raw-URL dependencies, downloads from unfamiliar hosts, changed contents for the same version, new install scripts, and names one letter from popular packages (rules RS-101 to RS-106). They run in every scan mode and therefore in the git hooks.
+- **Startup-script checks:** RS-022 flags an `init` loader anywhere in a dev/start/test script; RS-023 escalates a startup file that the same update changed to run commands or look up a remote host.
 - **Repo Guard scan engine** (`packages/repo-scan`): scans an incoming diff, a whole git tree or files on disk
   for malicious-code patterns without checking anything out or running project code.
 - **18 data-driven rules** in `packages/repo-scan/rules`, each with an ID, a plain-English reason, default action
@@ -34,6 +36,7 @@ everything sits under "Unreleased" until the first tagged version.
 - 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
 
 ### Changed
+- RS-004 only counts escape runs that spell letters, so whitespace tables in vendored libraries are no longer flagged.
 - Hooks use cheap shell checks so ordinary `git commit` and `git checkout` do not start the scanner.
 - Tuned rules after scanning real repositories for false positives:
   - RS-003 (blockchain RPC hosts) is now warn-only, low confidence, split out from the specific known-bad indicators in RS-002.
@@ -50,4 +53,4 @@ everything sits under "Unreleased" until the first tagged version.
 
 ### Not yet built
 - macOS and Linux only; Windows is untested.
-- Dependency and lockfile checks, GitHub App, dashboard, persistent storage.
+- Scanning the code inside installed packages (`node_modules`), online package age/maintainer/advisory lookups, non-JavaScript dependencies, GitHub App, dashboard, persistent storage.

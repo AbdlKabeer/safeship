@@ -120,8 +120,11 @@
       "severity": "high",
       "confidence": "medium",
       "action": "quarantine",
-      "pattern": "(\\\\u00[0-9a-fA-F]{2}){6,}|\"[a-z]{3,8}\"\\.split\\(\"\"\\)\\.reverse\\(\\)\\.join\\(\"\"\\)|_0x[0-9a-f]{4,6}\\(|String\\.fromCharCode\\([^)]*\\^",
-      "why": "Long unicode-escape runs, reversed-string tricks, obfuscator-style identifiers or XOR-decoded strings are used to hide what code does.",
+      "pattern": [
+        "(\\\\u00(4[1-9a-fA-F]|5[0-9aA]|6[1-9a-fA-F]|7[0-9aA])){6,}|\"[a-z]{3,8}\"\\.split\\(",
+        "\"\"\\)\\.reverse\\(\\)\\.join\\(\"\"\\)|_0x[0-9a-f]{4,6}\\(|String\\.fromCharCode\\([^)]*\\^"
+      ],
+      "why": "Long unicode-escape runs, reversed-string tricks, obfuscator-style identifiers or XOR-decoded strings are used to hide what code does. Only runs that spell letters count, so escaped whitespace tables in libraries are ignored.",
       "shouldMatch": [
         {
           "text": "var s = \"\\u0041\\u0042\\u0043\\u0044\\u0045\\u0046\";"
@@ -145,6 +148,12 @@
         },
         {
           "text": "const _0xbuffer = 1;"
+        },
+        {
+          "parts": [
+            "'\\u0009\\u000A\\u000B",
+            "\\u000C\\u000D\\u0020\\u00A0'"
+          ]
         }
       ]
     },

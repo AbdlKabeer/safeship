@@ -80,6 +80,52 @@
           "text": "\"build\": \"vite build\""
         }
       ]
+    },
+    {
+      "id": "RS-022",
+      "title": "A dev/start/test script runs an \"init\" loader",
+      "kind": "manifest",
+      "severity": "high",
+      "confidence": "medium",
+      "action": "quarantine",
+      "flags": "",
+      "include": [
+        "**/package.json"
+      ],
+      "exclude": [],
+      "pattern": "\"(dev|build|start|test|serve|preview)\": *\"([^\"\\\\]|\\\\.)*?\\bnode +(--[^ \"]+ +)*(\\./)?init(\\.[cm]?js)?(?![\\w./-])",
+      "why": "Running a file called \"init\" from a start or test script is how a known loader family gets executed when you run the app, wherever it sits in the command.",
+      "threats": [
+        "T1"
+      ],
+      "shouldMatch": [
+        {
+          "text": "\"start\": \"node init\""
+        },
+        {
+          "text": "\"start\": \"next start && node init\""
+        },
+        {
+          "text": "\"dev\": \"node ./init.js\""
+        },
+        {
+          "text": "\"test\": \"jest; node --trace-warnings init\""
+        }
+      ],
+      "shouldNotMatch": [
+        {
+          "text": "\"start\": \"node init-db.js\""
+        },
+        {
+          "text": "\"start\": \"node initialize.js\""
+        },
+        {
+          "text": "\"db:setup\": \"npm init\""
+        },
+        {
+          "text": "\"start\": \"node server.js\""
+        }
+      ]
     }
   ]
 }
