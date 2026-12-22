@@ -7,6 +7,19 @@ import { guardHome } from '@safeship/repo-scan';
 
 export const HOOKS = ['post-merge', 'post-rewrite', 'post-checkout', 'post-commit', 'reference-transaction'] as const;
 const MARKER = '# safeship guard hook';
+/** Hooks guard does not scan in, but must pass through: a global core.hooksPath would otherwise silently disable them.
+ * push-to-checkout is left out on purpose: its mere existence changes how git behaves. */
+export const PASSTHROUGH = ['applypatch-msg', 'pre-applypatch', 'post-applypatch', 'pre-commit', 'pre-merge-commit', 'prepare-commit-msg',
+  'commit-msg', 'pre-rebase', 'pre-push', 'pre-receive', 'update', 'proc-receive', 'post-receive', 'post-update', 'pre-auto-gc',
+  'post-index-change', 'sendemail-validate'] as const;
+
+/** Where git would have looked for this hook without guard: the previous global folder, else the repository's own. */
+const prevLine = (name: string, prevDir: string) => (prevDir ? `PREV=${q(join(prevDir, name))}` : `PREV="$(git rev-parse --git-common-dir)/hooks/${name}"`);
+
+export const passthroughScript = (name: string, prevDir: string): string => [
+  '#!/bin/sh', `${MARKER}: ${name} (pass-through). Managed by \`guard install\`; remove with \`guard uninstall\`.`,
+  prevLine(name, prevDir), '[ -x "$PREV" ] && exec "$PREV" "$@"', 'exit 0',
+].join('\n') + '\n';
 const ALIASES = ['safe-pull', 'safe-clone'] as const;
 
 export interface State {
@@ -36,13 +49,13 @@ const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 /** The hook is a small POSIX sh script: it runs guard, then the hook it replaced (if chaining), with the same stdin. */
 export function hookScript(name: string, node: string, script: string, prevDir: string): string {
   const stdinHook = name === 'post-rewrite' || name === 'reference-transaction';
-  const capture = stdinHook && prevDir !== '';
-  const ours = capture ? '< "$tmp"' : stdinHook ? '' : '< /dev/null';
   const L = [
     '#!/bin/sh', `${MARKER}: ${name}. Managed by \`guard install\`; remove with \`guard uninstall\`.`,
     '[ -n "$GUARD_ACTIVE" ] && exit 0', 'GP=$PPID; GUARD_GIT_PID=$GP; export GUARD_GIT_PID',
   ];
-  if (capture) L.push('tmp=$(mktemp "${TMPDIR:-/tmp}/guard-hook.XXXXXX") || exit 0', 'cat > "$tmp"');
+  L.push(prevLine(name, prevDir));
+  // stdin can be read only once, so keep a copy when both guard and another hook need it
+  if (stdinHook) L.push('tmp=', 'if [ -x "$PREV" ]; then tmp=$(mktemp "${TMPDIR:-/tmp}/guard-hook.XXXXXX") && cat > "$tmp"; fi');
   if (name === 'reference-transaction') {
     L.push('run=0', 'if [ "$1" = committed ]; then case "$(ps -o args= -p "$GP" 2>/dev/null)" in *reset*) run=1;; esac; fi');
   } else if (name === 'post-commit') {
@@ -53,10 +66,12 @@ export function hookScript(name: string, node: string, script: string, prevDir: 
   } else if (name === 'post-rewrite') {
     L.push('run=0', '[ "$1" = rebase ] && run=1');
   } else L.push('run=1');
-  L.push(`[ "$run" = 1 ] && ${q(node)} ${q(script)} hook ${name} "$@" ${ours}`);
+  const call = `${q(node)} ${q(script)} hook ${name} "$@"`;
+  if (stdinHook) L.push('if [ "$run" = 1 ]; then', `  if [ -n "$tmp" ]; then ${call} < "$tmp"; else ${call}; fi`, 'fi');
+  else L.push(`[ "$run" = 1 ] && ${call} < /dev/null`);
   L.push('rc=0');
-  if (prevDir) L.push(`PREV=${q(join(prevDir, name))}`, `if [ -x "$PREV" ]; then "$PREV" "$@" ${capture ? '< "$tmp"' : ''}; rc=$?; fi`);
-  if (capture) L.push('rm -f "$tmp"');
+  if (stdinHook) L.push('if [ -n "$tmp" ]; then "$PREV" "$@" < "$tmp"; rc=$?; rm -f "$tmp"; fi');
+  else L.push('if [ -x "$PREV" ]; then "$PREV" "$@"; rc=$?; fi');
   L.push('exit $rc');
   return L.join('\n') + '\n';
 }
@@ -73,6 +88,7 @@ export function install(opts: { chain: boolean }): number {
   mkdirSync(dir, { recursive: true });
   const prevDir = previous ? expand(previous) : '';
   for (const h of HOOKS) { const f = join(dir, h); writeFileSync(f, hookScript(h, node, script, prevDir)); chmodSync(f, 0o755); }
+  for (const h of PASSTHROUGH) { const f = join(dir, h); writeFileSync(f, passthroughScript(h, prevDir)); chmodSync(f, 0o755); }
   const setAliases: string[] = [];
   for (const a of ALIASES) {
     if (getGlobal(`alias.${a}`) === null) { gitCfg([`alias.${a}`, `!${q(node)} ${q(script)} ${a}`]); setAliases.push(a); }

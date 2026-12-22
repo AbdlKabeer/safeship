@@ -76,6 +76,38 @@ test('existing hooks: refuses without --chain, chains with it, restores on unins
   assert.equal(gcfg(), before);
 });
 
+test('other hooks keep running: the repo\'s own, or the previous global folder\'s', () => {
+  reset();
+  const mark = (dir: string, name: string, tag: string, extra = '') => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, name), `#!/bin/sh\n${extra}echo "${tag} $*" >> '${join(ROOT, tag)}'\n`, { mode: 0o755 });
+  };
+  const ran = (tag: string) => existsSync(join(ROOT, tag));
+  const r = newRepo({ 'a.txt': 'x\n' });
+  const own = join(r, '.git', 'hooks');
+  mark(own, 'pre-commit', 'own-pre-commit');
+  mark(own, 'post-checkout', 'own-post-checkout');
+  mark(own, 'reference-transaction', 'own-ref', 'cat >/dev/null\n');
+  assert.equal(guard(['install']).code, 0);
+  commit(r, { 'b.txt': 'y\n' }); git(r, 'checkout', '-qb', 'other');
+  assert.ok(ran('own-pre-commit') && ran('own-post-checkout') && ran('own-ref'));
+  writeFileSync(join(own, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  put(r, { 'c.txt': 'z\n' }); git(r, 'add', '-A');
+  assert.notEqual(git(r, 'commit', '-qm', 'no').code, 0, 'a failing pre-commit must still block the commit');
+  assert.equal(guard(['uninstall']).code, 0);
+  assert.ok(!existsSync(join(process.env.GUARD_HOME!, 'hooks')));
+
+  reset();
+  const prev = join(ROOT, 'prev-hooks2'); mark(prev, 'pre-push', 'prev-pre-push', 'cat >/dev/null\n');
+  git(ROOT, 'config', '--global', 'core.hooksPath', prev);
+  assert.equal(guard(['install', '--chain']).code, 0);
+  const src = newRepo({ 'a.txt': 'x\n' }); const { d } = clone(src);
+  git(d, 'checkout', '-qb', 'feature'); commit(d, { 'n.txt': '1\n' });
+  assert.equal(git(d, 'push', '-q', 'origin', 'feature').code, 0);
+  assert.ok(ran('prev-pre-push'));
+  assert.equal(guard(['uninstall']).code, 0);
+});
+
 test('pull: clean change is applied, hostile change is rolled back and kept for review', () => {
   reset(); guard(['install']);
   const remote = newRepo({ 'app.js': 'a\n' }); const { d: local, r: c } = clone(remote); assert.equal(c.code, 0, c.out);

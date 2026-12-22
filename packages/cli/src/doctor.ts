@@ -35,7 +35,7 @@ export function doctor(): number {
   else add('ok', `ignore file ok (${ctx.ignore.length} entr${ctx.ignore.length === 1 ? 'y' : 'ies'}) in ${guardHome()}`);
 
   const local = spawnSync('git', ['config', '--local', '--get', 'core.hooksPath'], { encoding: 'utf8' });
-  if (local.status === 0 && local.stdout.trim()) add('warn', `this repo sets its own core.hooksPath (${local.stdout.trim()}), which overrides guard here`);
+  if (local.status === 0 && local.stdout.trim()) add('warn', `this repo sets its own core.hooksPath (${local.stdout.trim()}), so guard's automatic checks do NOT run here. Use \`git safe-pull\` / \`guard scan\` in this repo`);
 
   const npmrc = join(homedir(), '.npmrc');
   if (existsSync(npmrc)) {

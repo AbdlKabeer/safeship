@@ -64,6 +64,8 @@ npm run guard -- uninstall           # restores your git config exactly
 
 Modes: `quarantine` (default) rolls a bad pull back and, for a bad fresh clone, moves the files aside (nothing is deleted; `guard release` puts them back). `warn` only prints. `block` also deletes a bad fresh clone's files (history stays in `.git`).
 
+Your other hooks keep running: safeship passes them through. A repository that sets its own `core.hooksPath` (tools such as Husky do) bypasses the automatic checks; `guard doctor` run inside it will tell you, and `git safe-pull` still works.
+
 Not ready to install hooks? `guard safe-pull` and `guard safe-clone <url>` scan first and only merge or check out if clean.
 
 Scan a repo you already have:

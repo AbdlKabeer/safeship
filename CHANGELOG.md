@@ -36,6 +36,10 @@ everything sits under "Unreleased" until the first tagged version.
 - `packages/cli/scripts/demo.sh`: a sandboxed walkthrough (install, clean pull, hostile pull, hostile clone, doctor, uninstall) that never touches the real git config.
 - 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
 
+### Fixed
+- `guard install` no longer silently disables other git hooks. Hooks such as `pre-commit` and `pre-push` are passed through to the repository's own `.git/hooks`, or with `--chain` to your previous global folder. Re-run `guard install` to pick this up.
+- `guard doctor` now says clearly that automatic checks do not run in a repository that sets its own `core.hooksPath`.
+
 ### Changed
 - The typosquat check knows more real packages that sit one letter from another (`color`, `xlsx`, `jose` and others), after `color` and `xlsx` were wrongly flagged in a real repository.
 - RS-004 only counts escape runs that spell letters, so whitespace tables in vendored libraries are no longer flagged.
