@@ -54,7 +54,7 @@ test examples; run `npm run check:rules`.
 | RS-105 | new dependency with an install script | warn |
 | RS-106 | likely typosquat | quarantine (warn on fresh scans) |
 
-Still open: code inside installed packages, plain readable malicious code in application source, non-JavaScript ecosystems.
+Still open: malicious processes left running and persistence after a bad repo (planned: `guard ps`), code inside installed packages, plain readable malicious code in application source, non-JavaScript ecosystems.
 
 ### False positives found by scanning real repos (and fixed)
 | Rule | Cause | Fix |

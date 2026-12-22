@@ -54,5 +54,6 @@ everything sits under "Unreleased" until the first tagged version.
 - `main` is protected against force pushes and deletion.
 
 ### Not yet built
+- Planned next: `guard ps`, a read-only check for suspicious background processes, their network connections, and persistence (login items, LaunchAgents, cron).
 - macOS and Linux only; Windows is untested.
 - Scanning the code inside installed packages (`node_modules`), online package age/maintainer/advisory lookups, non-JavaScript dependencies, GitHub App, dashboard, persistent storage.

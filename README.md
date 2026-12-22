@@ -80,6 +80,7 @@ Exit code is `1` only for a `quarantine` or `block` verdict, so warnings do not 
 ## What this is not
 
 - It is **signature and heuristic based**. It catches known loader patterns, obfuscation tricks and auto-run traps. A new campaign with different markers can pass. It reduces risk; it does not guarantee a repo is safe.
+- It does not watch running processes yet (planned, see the roadmap).
 - It does not look inside installed packages (`node_modules`), does not check CI workflows, and only understands JavaScript dependencies.
 - The typosquat check compares against a built-in list of popular names, so it can miss some and occasionally flag a real package.
 - It does not replace code review, MFA, or keeping tokens out of plaintext files.
@@ -91,7 +92,7 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 1. Scan engine, rules, ignore file (done).
 2. Git hooks and the `guard` CLI (done): automatic scanning and rollback, quarantine by default.
 3. Dependency, lockfile and startup-script checks (done).
-4. **Next:** documentation, demo and first tagged release.
+4. **Next:** a read-only background process and persistence check (`guard ps`), to spot suspicious programs still running after a bad repo, and anything set to restart them. Then documentation, demo and first tagged release.
 5. A shared alert pipeline, persistent storage and a dashboard.
 6. A GitHub App for pull request and dependency scanning.
 
