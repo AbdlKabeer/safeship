@@ -11,7 +11,7 @@ everything sits under "Unreleased" until the first tagged version.
 - **Startup-script checks:** RS-022 flags an `init` loader anywhere in a dev/start/test script; RS-023 escalates a startup file that the same update changed to run commands or look up a remote host.
 - **Repo Guard scan engine** (`packages/repo-scan`): scans an incoming diff, a whole git tree or files on disk
   for malicious-code patterns without checking anything out or running project code.
-- **18 data-driven rules** in `packages/repo-scan/rules`, each with an ID, a plain-English reason, default action
+- **Data-driven rules** (18 at first, 19 with RS-022) in `packages/repo-scan/rules`, each with an ID, a plain-English reason, default action
   (`warn`, `quarantine` or `block`) and its own should-match / should-not-match examples.
 - `npm run check:rules`: validates every rule and runs it against its own examples.
 - **Ignore file** support. Every entry needs a reason. A `.guardignore` that arrives in an incoming change is never
@@ -23,7 +23,7 @@ everything sits under "Unreleased" until the first tagged version.
 - **Runtime Guard v1**: webhook verification for Paystack, Flutterwave, Stripe and generic HMAC with replay
   protection; detectors for IDOR, brute force and credential stuffing, OTP abuse and scraping; ingest service;
   Express middleware that fails open. State is in memory only.
-- 15 tests (5 Runtime Guard, 10 repo-scan using synthetic git repos), including a 5,000-line performance check.
+- 38 tests across Runtime Guard, the scanner, the hooks and CLI, and dependency checks, using synthetic git repos, including a 5,000-line performance check.
 - `docs/threat-catalogue.md`: the attacks we target, which rules cover them, and known gaps.
 - MIT license, README.
 
@@ -32,10 +32,12 @@ everything sits under "Unreleased" until the first tagged version.
 - **Modes**: `quarantine` (default; a hostile fresh clone's files are moved aside, never deleted, and `guard release` puts them back), `warn` (print only), `block` (also deletes a hostile fresh clone's files; history stays in `.git`).
 - `guard install` never overwrites existing hooks: it refuses unless `--chain` is given, then runs guard first and your previous hooks after, with the same stdin. `guard uninstall` restores `core.hooksPath` and removes only what it added.
 - `guard doctor`: reports hooks, chaining, mode, ignore-file problems, npm `ignore-scripts`, and plaintext tokens in `~/.npmrc` (never prints values).
+- `packages/cli/scripts/demo-deps.sh`: shows misspelled and raw-URL dependencies being caught, without installing or downloading anything.
 - `packages/cli/scripts/demo.sh`: a sandboxed walkthrough (install, clean pull, hostile pull, hostile clone, doctor, uninstall) that never touches the real git config.
 - 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
 
 ### Changed
+- The typosquat check knows more real packages that sit one letter from another (`color`, `xlsx`, `jose` and others), after `color` and `xlsx` were wrongly flagged in a real repository.
 - RS-004 only counts escape runs that spell letters, so whitespace tables in vendored libraries are no longer flagged.
 - Hooks use cheap shell checks so ordinary `git commit` and `git checkout` do not start the scanner.
 - Tuned rules after scanning real repositories for false positives:
