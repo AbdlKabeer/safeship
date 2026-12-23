@@ -32,6 +32,18 @@ Scans what a `git pull`, clone or branch switch is about to bring in, without ch
 
 Runtime Guard state is in memory only for now. It is not production-ready.
 
+## Install
+
+```bash
+git clone https://github.com/AbdlKabeer/safeship.git
+cd safeship
+npm install
+npm install -g ./packages/cli
+safeship doctor
+```
+
+The [quick start](docs/quickstart.md) covers turning on the automatic checks, what to do when something is flagged, and removing it.
+
 ## Try it
 
 Requires Node 22.18 or newer (it runs TypeScript directly).
@@ -105,8 +117,8 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 2. Git hooks and the `guard` CLI (done): automatic scanning and rollback, quarantine by default.
 3. Dependency, lockfile and startup-script checks (done).
 4. Background process and persistence check, `guard ps` (done, early).
-5. **Next:** documentation, demo and first tagged release.
-6. A shared alert pipeline, persistent storage and a dashboard.
+5. Documentation, CI and first tagged release, v0.1.0 (done).
+6. **Next:** a shared alert pipeline, persistent storage and a dashboard.
 7. A GitHub App for pull request and dependency scanning.
 
 ## Layout
@@ -128,7 +140,7 @@ Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Reporting a vulnerability
 
-Please do not post exploit details in a public issue. Open an issue that only asks for a private channel, and the maintainer will reply.
+Please do not post exploit details in a public issue. See [SECURITY.md](SECURITY.md). To help in other ways, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -1,1 +1,7 @@
-{ "name": "@safeship/core", "version": "0.0.0", "type": "module", "license": "MIT", "main": "src/index.ts" }
+{
+  "name": "@safeship/core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.ts"
+}

@@ -1,0 +1,14 @@
+name: Share what happened to you
+description: A suspicious repo, dependency, process, webhook or API abuse you have seen
+labels: [story]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Leave out company names, keys, personal data and anything about an incident that is still active.
+  - type: textarea
+    id: story
+    attributes: { label: What happened }
+    validations: { required: true }
+  - type: textarea
+    id: wish
+    attributes: { label: What would have helped }
