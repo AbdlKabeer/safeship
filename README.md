@@ -2,7 +2,7 @@
 
 Security for small engineering teams. Guard the developer, the repo and the running API, without an enterprise price tag or a security team.
 
-> **Status: early, built in public.** Repo Guard now scans and rolls back automatically through git hooks (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
+> **Status: early, built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
 
 ## Why
 
@@ -15,7 +15,7 @@ Most breaches at small companies are not clever. A "take-home test" repo that st
 Scans what a `git pull`, clone or branch switch is about to bring in, without checking anything out and without ever executing project code.
 
 - Three scan modes: `diff` (an incoming change), `tree` (a whole revision, e.g. a fresh clone) and `worktree` (files already on disk).
-- 19 data-driven line and file rules in [`packages/repo-scan/rules`](packages/repo-scan/rules), plus 7 dependency and startup checks in [`deps.ts`](packages/repo-scan/src/deps.ts). Each data-driven rule has an ID, a plain-English reason and its own should-match / should-not-match examples that run in CI.
+- 19 data-driven line and file rules in [`packages/repo-scan/rules`](packages/repo-scan/rules), plus 7 dependency and startup checks in [`deps.ts`](packages/repo-scan/src/deps.ts). Each data-driven rule has an ID, a plain-English reason and its own should-match / should-not-match examples, checked by `npm run check:rules`.
 - Rule files store detection strings as split fragments so the scanner scans its own repo clean (checked by a test).
 - Each finding has a severity, a confidence and a default action: `warn`, `quarantine` or `block`.
 - An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
@@ -68,6 +68,15 @@ Modes: `quarantine` (default) rolls a bad pull back and, for a bad fresh clone, 
 Your other hooks keep running: safeship passes them through. A repository that sets its own `core.hooksPath` (tools such as Husky do) bypasses the automatic checks; `guard doctor` run inside it will tell you, and `git safe-pull` still works.
 
 Not ready to install hooks? `guard safe-pull` and `guard safe-clone <url>` scan first and only merge or check out if clean.
+
+### Check what is already running
+
+```bash
+npm run guard -- ps             # read-only: processes, outside connections, startup entries
+npm run guard -- ps --json      # the same, machine-readable
+```
+
+`high` means look at it now, `review` means check that you recognise it. A match is not proof. The output shows your username and what you run, so do not share it publicly. Exit code is `1` when anything is `high`.
 
 Scan a repo you already have:
 

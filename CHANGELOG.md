@@ -24,22 +24,17 @@ everything sits under "Unreleased" until the first tagged version.
 - **Runtime Guard v1**: webhook verification for Paystack, Flutterwave, Stripe and generic HMAC with replay
   protection; detectors for IDOR, brute force and credential stuffing, OTP abuse and scraping; ingest service;
   Express middleware that fails open. State is in memory only.
-- 38 tests across Runtime Guard, the scanner, the hooks and CLI, and dependency checks, using synthetic git repos, including a 5,000-line performance check.
+- 45 tests across Runtime Guard, the scanner, the hooks and CLI, dependency checks and the process check, using synthetic git repos, including a 5,000-line performance check.
 - `docs/threat-catalogue.md`: the attacks we target, which rules cover them, and known gaps.
 - MIT license, README.
-
-- **`guard` CLI** (`packages/cli`): `install [--chain]`, `uninstall`, `doctor`, `mode`, `scan`, `safe-pull`, `safe-clone`, `release`.
+- **`guard` CLI** (`packages/cli`): `install [--chain]`, `uninstall`, `doctor`, `mode`, `scan`, `safe-pull`, `safe-clone`, `release`, `ps`.
 - **Git hooks that act automatically.** After a pull, merge, rebase, branch switch, fresh clone, cherry-pick or `git reset --hard/--keep/--merge`, the incoming change is scanned and a hostile one is rolled back. Rejected commits are kept under `refs/guard/quarantine/` for review.
 - **Modes**: `quarantine` (default; a hostile fresh clone's files are moved aside, never deleted, and `guard release` puts them back), `warn` (print only), `block` (also deletes a hostile fresh clone's files; history stays in `.git`).
 - `guard install` never overwrites existing hooks: it refuses unless `--chain` is given, then runs guard first and your previous hooks after, with the same stdin. `guard uninstall` restores `core.hooksPath` and removes only what it added.
 - `guard doctor`: reports hooks, chaining, mode, ignore-file problems, npm `ignore-scripts`, and plaintext tokens in `~/.npmrc` (never prints values).
 - `packages/cli/scripts/demo-deps.sh`: shows misspelled and raw-URL dependencies being caught, without installing or downloading anything.
 - `packages/cli/scripts/demo.sh`: a sandboxed walkthrough (install, clean pull, hostile pull, hostile clone, doctor, uninstall) that never touches the real git config.
-- 13 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
-
-### Fixed
-- `guard install` no longer silently disables other git hooks. Hooks such as `pre-commit` and `pre-push` are passed through to the repository's own `.git/hooks`, or with `--chain` to your previous global folder. Re-run `guard install` to pick this up.
-- `guard doctor` now says clearly that automatic checks do not run in a repository that sets its own `core.hooksPath`.
+- 14 end-to-end tests of the hooks and CLI, run against a throwaway HOME, git config and guard home; they never touch the developer's real setup.
 
 ### Changed
 - The typosquat check knows more real packages that sit one letter from another (`color`, `xlsx`, `jose` and others), after `color` and `xlsx` were wrongly flagged in a real repository.
@@ -53,6 +48,8 @@ everything sits under "Unreleased" until the first tagged version.
   - RS-012 no longer flags Android `gradlew.bat`.
 
 ### Fixed
+- `guard install` no longer silently disables other git hooks. Hooks such as `pre-commit` and `pre-push` are passed through to the repository's own `.git/hooks`, or with `--chain` to your previous global folder. Re-run `guard install` to pick this up.
+- `guard doctor` now says clearly that automatic checks do not run in a repository that sets its own `core.hooksPath`.
 - The scanner no longer flags its own repository. Rule patterns and examples that contain the strings they detect are stored as split fragments (`parts`) and joined on load; the test, demo and docs strings are assembled at runtime. A new test (`safeship scans clean on itself`) fails if any file in the repo trips the scanner, so this cannot regress.
 
 ### Security
