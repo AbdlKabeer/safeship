@@ -7,6 +7,7 @@ everything sits under "Unreleased" until the first tagged version.
 ## [Unreleased]
 
 ### Added
+- **`guard ps`** (macOS and Linux): a read-only check of your running processes, their outside network connections and startup entries, for inline or unreadable code, download-and-run commands and programs in temporary or hidden folders. Secrets are redacted from output. On macOS, a validly signed program in a hidden folder is listed for review rather than high.
 - **Dependency and lockfile checks** (offline; no package names leave the machine), for `package.json`, `package-lock.json`, `yarn.lock` and `pnpm-lock.yaml`: git and raw-URL dependencies, downloads from unfamiliar hosts, changed contents for the same version, new install scripts, and names one letter from popular packages (rules RS-101 to RS-106). They run in every scan mode and therefore in the git hooks.
 - **Startup-script checks:** RS-022 flags an `init` loader anywhere in a dev/start/test script; RS-023 escalates a startup file that the same update changed to run commands or look up a remote host.
 - **Repo Guard scan engine** (`packages/repo-scan`): scans an incoming diff, a whole git tree or files on disk
@@ -58,6 +59,6 @@ everything sits under "Unreleased" until the first tagged version.
 - `main` is protected against force pushes and deletion.
 
 ### Not yet built
-- Planned next: `guard ps`, a read-only check for suspicious background processes, their network connections, and persistence (login items, LaunchAgents, cron).
+- Continuous monitoring, and checking login items.
 - macOS and Linux only; Windows is untested.
 - Scanning the code inside installed packages (`node_modules`), online package age/maintainer/advisory lookups, non-JavaScript dependencies, GitHub App, dashboard, persistent storage.
