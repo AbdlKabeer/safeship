@@ -7,10 +7,10 @@ test examples; run `npm run check:rules`.
 | ID | Threat | How it works | Rules | Known gaps |
 |----|--------|--------------|-------|------------|
 | T1 | **Fake recruiter / take-home repo** | Dev is asked to clone and run a "test project". A loader hidden in a config file, `init`, `api.js`, a fake font or an npm script fetches and runs a remote payload that steals keys and wallets. | RS-001..009, RS-012..016, RS-020, RS-021 | New campaigns with different markers, payloads in non-JS languages, short obfuscated lines |
-| T2 | **Malicious or hijacked dependency** | A new or taken-over package runs code in an install script, or exfiltrates secrets when imported. | RS-007, RS-020 (scripts only) | **Lockfiles, typosquats, git/tarball dependencies, maintainer changes (Day 4)** |
+| T2 | **Malicious or hijacked dependency** | A new or taken-over package runs code in an install script, or exfiltrates secrets when imported. | RS-007, RS-020, RS-101..107 | Lockfiles, typosquats and git/tarball dependencies are covered by RS-101 to RS-106; maintainer changes are not |
 | T3 | **Poisoned PR / insider change** | A small commit hides code in a build script or config using obfuscation or whitespace tricks. | RS-004..009 | Logic bombs written in plain readable code |
 | T4 | **Auto-run on open/commit** | Editor tasks or repo hooks run commands without you running anything. | RS-010, RS-011 | `.idea`, devcontainer, Makefile targets, Dockerfile build steps |
-| T5 | **Credential theft after compromise** | Plaintext tokens (npm, cloud) are what the payload steals. | *(Day 5: `doctor` check)* | Not a scan rule; handled by `guard doctor` |
+| T5 | **Credential theft after compromise** | Plaintext tokens (npm, cloud) are what the payload steals. | `guard doctor` | Not a scan rule; handled by `guard doctor` |
 
 ## Rule severity and defaults
 
@@ -24,7 +24,7 @@ test examples; run `npm run check:rules`.
 - Public RPC hosts (blastapi, drpc, publicnode) were hard failures. They are legitimate services, so they are now RS-003: medium severity, low confidence, warn only.
 - The specific IP range, wallet and URL path stay as high-confidence RS-002.
 - The dynamic-code-constructor rule (RS-006) stays excluded in test files, as before.
-- Every rule now has an ID, a plain-English reason, and examples that run in CI.
+- Every rule now has an ID, a plain-English reason, and examples that `npm run check:rules` runs, also in CI.
 
 ## Day 2 notes: engine behaviour
 
@@ -54,7 +54,19 @@ test examples; run `npm run check:rules`.
 | RS-105 | new dependency with an install script | warn |
 | RS-106 | likely typosquat | quarantine (warn on fresh scans) |
 
-Still open: malicious processes with ordinary names or inside developer tool folders (`guard ps` covers only known tricks), code inside installed packages, plain readable malicious code in application source, non-JavaScript ecosystems.
+Still open: malicious processes with ordinary names or inside developer tool folders (`guard ps` covers only known tricks), novel or well-disguised code inside installed packages, plain readable malicious code in application source, non-JavaScript ecosystems.
+
+## Day 5 notes: running processes
+
+`guard ps` is read-only and covers what a repo leaves behind: suspicious command lines, their outside connections, LaunchAgents, cron and shell start files. It is a one-off check.
+
+## Day 6 notes: release
+
+v0.1.0. CI runs typecheck, rule examples, tests and a self-scan on Linux and macOS.
+
+## Day 7 notes: installed packages
+
+`guard packages` applies only high-confidence rules (RS-001, RS-002, RS-005, RS-009 with a 200-character gap, RS-015) plus RS-107 for risky install scripts. Files over 5 MB, and anything past 300,000 files, are reported as not checked.
 
 ### False positives found by scanning real repos (and fixed)
 | Rule | Cause | Fix |
@@ -62,4 +74,5 @@ Still open: malicious processes with ordinary names or inside developer tool fol
 | RS-009 | Padded tables in README, padded JSON data | Only code/config files |
 | RS-011 | `.husky` is a normal tool | Warn only, low confidence |
 | RS-012 | Android `gradlew.bat` | Excluded |
+| RS-009 (packages) | Padded lines and test strings in published libraries | 200-character gap followed by code |
 | RS-006 | `new Function("return this")()` shim in vendored bundles | Pattern ignores that exact shim |

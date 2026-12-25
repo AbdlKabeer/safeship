@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { loadScanContext, renderResult, scanDiff, scanTree, scanWorktree } from '@safeship/repo-scan';
+import { loadScanContext, renderResult, scanDiff, scanPackages, scanTree, scanWorktree } from '@safeship/repo-scan';
 import type { ScanResult } from '@safeship/repo-scan';
 import { MODES, currentMode, isMode, setMode } from './config.ts';
 import { doctor } from './doctor.ts';
@@ -15,6 +15,7 @@ const USAGE = `guard: scan code before it runs
   guard doctor                 show what protects this machine and what does not
   guard mode [warn|quarantine|block]   show or set what happens to hostile changes
   guard scan [diff <a> <b> | tree <rev> | worktree [dir]]   scan by hand (default: current folder)
+  guard packages [dir] [--json]  look inside installed packages (node_modules) without running them
   guard ps [--json]            look for suspicious background processes and startup entries (read-only)
   guard safe-pull [remote] [branch]    fetch, scan, fast-forward only if clean
   guard safe-clone <url> [dir]         clone without checkout, scan, check out only if clean
@@ -35,6 +36,23 @@ function scan(args: string[]): number {
   return r.verdict === 'block' || r.verdict === 'quarantine' ? 1 : 0;
 }
 
+function packages(args: string[]): number {
+  const ctx = loadScanContext();
+  const dir = args.find((x) => !x.startsWith('--')) ?? '.';
+  const r = scanPackages(dir, { rules: ctx.rules, ignore: ctx.ignore });
+  if (args.includes('--json')) console.log(JSON.stringify({ ...r, warnings: ctx.warnings }, null, 2));
+  else {
+    if (!r.packages) { console.log('No installed packages found (no node_modules here).'); return 0; }
+    console.log(renderResult(r, ctx.warnings));
+    const s = r.installScripts;
+    console.log(`\nChecked ${r.packages} installed packages. ${s.length} run a script at install time${s.length ? ':' : '.'}`);
+    for (const x of s.slice(0, 20)) console.log(`  ${x.package}  (${x.hook}: ${x.command})`);
+    if (s.length > 20) console.log(`  ...and ${s.length - 20} more (use --json)`);
+    if (r.skipped) console.log(`Not checked: ${r.skipped} file(s) that were too large or over the file limit.`);
+  }
+  return r.verdict === 'block' || r.verdict === 'quarantine' ? 1 : 0;
+}
+
 let code = 0;
 try {
   switch (cmd) {
@@ -47,6 +65,7 @@ try {
       break;
     case 'scan': code = scan(rest); break;
     case 'ps': code = ps(rest); break;
+    case 'packages': code = packages(rest); break;
     case 'safe-pull': code = safePull(rest); break;
     case 'safe-clone': code = safeClone(rest); break;
     case 'release': console.log(release(process.cwd())); break;

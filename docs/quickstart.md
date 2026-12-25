@@ -38,6 +38,7 @@ If you already use global git hooks, it stops and changes nothing. Run `safeship
 | Clone a repo you do not trust | `safeship safe-clone <url>` |
 | Pull with a check first | `safeship safe-pull` |
 | Check the folder you are in | `safeship scan` |
+| Look inside installed packages (on `main`, after v0.1.0) | `safeship packages` |
 | Look for suspicious background processes | `safeship ps` |
 
 With the hooks installed, ordinary `git pull`, `clone` and branch switches are also checked, just after the files arrive. For code you do not trust, prefer `safe-clone`, which checks before writing any files.

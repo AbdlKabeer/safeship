@@ -2,7 +2,7 @@
 
 Security for small engineering teams. Guard the developer, the repo and the running API, without an enterprise price tag or a security team.
 
-> **Status: early, built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
+> **Status: early (v0.1.0), built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
 
 ## Why
 
@@ -21,6 +21,7 @@ Scans what a `git pull`, clone or branch switch is about to bring in, without ch
 - An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
 - **Automatic protection:** `guard install` adds global git hooks. After a pull, merge, rebase, branch switch, fresh clone, cherry-pick or `git reset --hard`, the incoming change is scanned and a hostile one is rolled back. Rejected commits are kept under `refs/guard/quarantine/` so you can review them.
 - **Dependency and lockfile checks:** git or raw-URL dependencies, lockfiles pointing at unfamiliar hosts, altered package contents, new install scripts, likely typosquats, and startup scripts that run a hidden loader. All offline.
+- **Installed packages:** `guard packages` looks inside `node_modules` for known malware patterns and lists what runs at install time (in `main`, not yet in a release).
 - **Background process check:** `guard ps` looks for suspicious running processes, their outside connections, and startup entries (LaunchAgents, cron, shell files). It only reports; it never kills or deletes anything.
 - Local only: your source code is never sent anywhere.
 
@@ -81,6 +82,15 @@ Your other hooks keep running: safeship passes them through. A repository that s
 
 Not ready to install hooks? `guard safe-pull` and `guard safe-clone <url>` scan first and only merge or check out if clean.
 
+### Check installed packages
+
+```bash
+npm install --ignore-scripts     # fetch packages without running their scripts
+safeship packages                # then look inside them
+```
+
+It reads files only. It applies just the high-confidence rules, so it is quieter and also narrower than `scan`. It does not run from the git hooks.
+
 ### Check what is already running
 
 ```bash
@@ -105,7 +115,7 @@ Exit code is `1` only for a `quarantine` or `block` verdict, so warnings do not 
 
 - It is **signature and heuristic based**. It catches known loader patterns, obfuscation tricks and auto-run traps. A new campaign with different markers can pass. It reduces risk; it does not guarantee a repo is safe.
 - `guard ps` is a one-off check, not continuous monitoring. It looks at your own user's processes and only spots known tricks: malware with an ordinary name, or hiding inside developer tool folders, can pass. A clean result does not prove a clean machine.
-- It does not look inside installed packages (`node_modules`), does not check CI workflows, and only understands JavaScript dependencies.
+- `guard packages` only catches known and very obvious tricks inside `node_modules`. A new or well-disguised malicious package can pass. It does not check CI workflows, and only understands JavaScript dependencies.
 - The typosquat check compares against a built-in list of popular names, so it can miss some and occasionally flag a real package.
 - It does not replace code review, MFA, or keeping tokens out of plaintext files.
 
@@ -118,8 +128,9 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 3. Dependency, lockfile and startup-script checks (done).
 4. Background process and persistence check, `guard ps` (done, early).
 5. Documentation, CI and first tagged release, v0.1.0 (done).
-6. **Next:** a shared alert pipeline, persistent storage and a dashboard.
-7. A GitHub App for pull request and dependency scanning.
+6. Scanning inside installed packages (done, early; in the next release).
+7. **Next:** a shared alert pipeline, persistent storage and a dashboard.
+8. A GitHub App for pull request and dependency scanning.
 
 ## Layout
 

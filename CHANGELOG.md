@@ -6,7 +6,13 @@ still change between releases.
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-23
+### Added
+- **`safeship packages [dir]`**: looks inside installed packages (`node_modules`, including nested, scoped and pnpm layouts) for high-confidence malware patterns and disguised asset files, lists packages that run a script at install time, and flags install scripts that download or hide what they run (RS-107). Reads files only; nothing is executed. It is not part of the git hooks.
+
+### Changed
+- Inside installed packages only, "code hidden after whitespace" (RS-009) needs a gap of 200 or more characters followed by something that looks like code, because published libraries often pad lines.
+
+## [0.1.0] - 2026-12-25
 
 First tagged release. Early software: see "Not yet built" below.
 
@@ -14,6 +20,7 @@ First tagged release. Early software: see "Not yet built" below.
 - A `safeship` command (same as `guard`), installed with `npm install -g ./packages/cli`.
 - CI on Linux and macOS, on Node 22.18 and 24.
 - Quick-start guide, security policy, contribution guide and issue templates.
+- GitHub private vulnerability reporting.
 - **`guard ps`** (macOS and Linux): a read-only check of your running processes, their outside network connections and startup entries, for inline or unreadable code, download-and-run commands and programs in temporary or hidden folders. Secrets are redacted from output. On macOS, a validly signed program in a hidden folder is listed for review rather than high.
 - **Dependency and lockfile checks** (offline; no package names leave the machine), for `package.json`, `package-lock.json`, `yarn.lock` and `pnpm-lock.yaml`: git and raw-URL dependencies, downloads from unfamiliar hosts, changed contents for the same version, new install scripts, and names one letter from popular packages (rules RS-101 to RS-106). They run in every scan mode and therefore in the git hooks.
 - **Startup-script checks:** RS-022 flags an `init` loader anywhere in a dev/start/test script; RS-023 escalates a startup file that the same update changed to run commands or look up a remote host.

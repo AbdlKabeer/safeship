@@ -27,6 +27,7 @@ export function renderResult(r: ScanResult, warnings: string[] = []): string {
     out.push(`  [${f.rule}] ${f.severity}/${f.confidence} -> ${f.action}  ${f.subject.path}${f.evidence.line ? `:${f.evidence.line}` : ''}`);
     out.push(`      ${f.title}. ${f.why}`);
     if (f.evidence.snippet) out.push(`      > ${f.evidence.snippet}`);
+    else if (f.guard === 'supply-chain' && f.evidence.detail) out.push(`      > ${f.evidence.detail}`);
   }
   for (const w of warnings) out.push(`  (!) ${w}`);
   out.push(`${r.verdict.toUpperCase()}: ${r.findings.length} finding(s), ${r.suppressed} suppressed, ${r.filesScanned} file(s), ${r.ms}ms`);

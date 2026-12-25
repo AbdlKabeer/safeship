@@ -20,6 +20,8 @@ export interface EvalOptions {
   ignore?: readonly IgnoreEntry[];
   repo?: string;
   commit?: string;
+  /** Line-check generated and third-party files too (used when scanning installed packages). */
+  includeNoise?: boolean;
 }
 
 export interface ScanResult {
@@ -63,7 +65,7 @@ export function evaluate(cands: Iterable<Candidate>, o: EvalOptions): ScanResult
 
   for (const c of cands) {
     filesScanned++;
-    const noise = isNoise(c.path);
+    const noise = !o.includeNoise && isNoise(c.path);
     const hitsPerRule = new Map<string, number>();
     for (const { rule, re } of compiled) {
       if (!applies(rule, c.path)) continue;
