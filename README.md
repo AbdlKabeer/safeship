@@ -4,6 +4,8 @@ Security for small engineering teams. Guard the developer, the repo and the runn
 
 > **Status: early (v0.2.0), built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
 
+Website: https://abdlkabeer.github.io/safeship/
+
 ## Why
 
 Most breaches at small companies are not clever. A "take-home test" repo that steals your keys when you run it. A bot guessing passwords. A fake "payment successful" webhook. One user quietly looping through other users' order IDs. safeship is a set of small, focused guards for these.

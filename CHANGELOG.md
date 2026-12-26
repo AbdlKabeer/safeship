@@ -7,7 +7,7 @@ still change between releases.
 ## [Unreleased]
 
 ### Added
-- A one-page website in `site/` (not published yet).
+- A one-page website in `site/`, deployed to https://abdlkabeer.github.io/safeship/ by GitHub Pages.
 
 ## [0.2.0] - 2026-12-26
 
