@@ -6,6 +6,9 @@ still change between releases.
 
 ## [Unreleased]
 
+### Added
+- A one-page website in `site/` (not published yet).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

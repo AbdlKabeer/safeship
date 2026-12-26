@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>safeship: check code before you run it</title>
+<meta name="description" content="Open-source security checks for developers and small teams. It looks at what arrives by git pull or clone, what your packages contain and what is still running.">
+<style>
+:root{--bg:#0c1117;--panel:#131a23;--line:#243041;--text:#e8edf4;--mute:#93a1b5;--amber:#ffc454;--red:#ff6b6b;--green:#5fd68f;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:17px/1.6 var(--sans);
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:34px 34px}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:22px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+.logo{font:700 20px var(--mono);text-decoration:none}.logo b{color:var(--amber)}
+nav{display:flex;gap:22px;font-size:15px;color:var(--mute)}nav a{text-decoration:none}nav a:hover{color:var(--text)}
+.hero{padding-top:46px;text-align:center}
+h1{font-size:clamp(34px,6.4vw,66px);line-height:1.06;letter-spacing:-.025em}
+h1 span{color:var(--amber)}
+.lede{max-width:620px;margin:20px auto 0;color:var(--mute);font-size:19px}
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{border:1px solid var(--line);border-radius:10px;padding:11px 20px;text-decoration:none;background:var(--panel);color:var(--text);font:600 15px var(--sans);cursor:pointer}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1b1405}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.editor{margin:46px auto 0;max-width:820px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.bar{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mute)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#33415a}.bar .name{margin-left:8px}
+.stage{display:grid;cursor:crosshair;touch-action:pan-y}
+.stage>.layer{grid-area:1/1;min-width:0}
+.layer{padding:20px 0;font:14px/28px var(--mono)}
+.layer div{display:flex;white-space:pre-wrap;word-break:break-word;padding-right:14px;min-height:28px}
+.layer em{flex:0 0 46px;text-align:right;padding-right:14px;color:#4b5a73;font-style:normal;user-select:none}
+.k{color:#8ab4ff}.s{color:var(--green)}.c{color:var(--mute)}
+.xray{background:#1c1216;clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%))}
+.xray .hit{background:rgba(255,107,107,.14)}
+.gap{color:#7d5960}.bad{color:var(--red);font-weight:700}
+.stage.all .xray{clip-path:none}
+.verdict{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding:12px 16px;font:13px var(--mono);color:var(--mute)}
+.verdict strong{color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+section{padding-top:96px}
+.tag{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.015em;margin:8px 0 26px;line-height:1.15}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--mute);font-size:15px}.card code{display:inline-block;margin-top:14px;color:var(--amber);font:13px var(--mono)}
+pre{background:#090d12;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font:13.5px/1.8 var(--mono);overflow-x:auto}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.two>*{min-width:0}
+ul{list-style:none}li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--mute)}li b{color:var(--text)}
+footer{margin-top:100px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:600px){nav a:not(:last-child){display:none}.layer{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="logo" href="#">safe<b>ship</b></a>
+  <nav><a href="#checks">What it checks</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="https://github.com/AbdlKabeer/safeship">GitHub</a></nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <h1>Looks like a config file.<br><span>Is it, though?</span></h1>
+  <p class="lede">safeship checks what arrives by git pull or clone before you run it. Open source, for developers and small teams.</p>
+  <div class="actions">
+    <a class="btn primary" href="#install">Install it</a>
+    <a class="btn" href="https://github.com/AbdlKabeer/safeship">Read the code</a>
+  </div>
+
+  <div class="editor">
+    <div class="bar"><i></i><i></i><i></i><span class="name">config.js</span></div>
+    <div class="stage" id="stage">
+      <div class="layer" aria-hidden="true">
+        <div><em>1</em><span><span class="c">// build settings</span></span></div>
+        <div><em>2</em><span><span class="k">const</span> path = <span class="k">require</span>(<span class="s">'path'</span>);</span></div>
+        <div><em>3</em><span></span></div>
+        <div><em>4</em><span><span class="k">module</span>.exports = {</span></div>
+        <div><em>5</em><span>  root: path.resolve(<span class="s">'src'</span>),</span></div>
+        <div><em>6</em><span>  minify: <span class="k">true</span>,</span></div>
+        <div><em>7</em><span>};</span></div>
+        <div><em>8</em><span></span></div>
+      </div>
+      <div class="layer xray" aria-hidden="true">
+        <div><em>1</em><span><span class="c">// build settings</span></span></div>
+        <div><em>2</em><span><span class="k">const</span> path = <span class="k">require</span>(<span class="s">'path'</span>);</span></div>
+        <div><em>3</em><span></span></div>
+        <div><em>4</em><span><span class="k">module</span>.exports = {</span></div>
+        <div><em>5</em><span>  root: path.resolve(<span class="s">'src'</span>),</span></div>
+        <div><em>6</em><span>  minify: <span class="k">true</span>,</span></div>
+        <div class="hit"><em>7</em><span>}; <span class="gap">· · · 300 spaces, off your screen · · ·</span> <span class="bad">sendToStranger(readYourKeys())</span></span></div>
+        <div class="hit"><em>8</em><span><span class="bad">^ this runs the next time you start your app</span></span></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <span><strong>Code hidden off screen</strong> on line 7</span>
+      <button class="btn" id="toggle" type="button" aria-pressed="false">Show what is hidden</button>
+    </div>
+  </div>
+  <p class="note">Move across the file to look underneath. An illustration with made-up function names, not real malware.</p>
+</div>
+
+<section class="wrap" id="checks">
+  <p class="tag">What it checks</p>
+  <h2>Four places trouble hides</h2>
+  <div class="grid">
+    <div class="card"><h3>Incoming code</h3><p>Git hooks scan a pull, clone or branch switch, and roll back or set aside what looks hostile.</p><code>safeship install</code></div>
+    <div class="card"><h3>Your dependency list</h3><p>Misspelled package names, odd download hosts, altered contents and hidden start scripts.</p><code>safeship scan</code></div>
+    <div class="card"><h3>Installed packages</h3><p>Looks inside node_modules for known malware patterns and shows what runs on install.</p><code>safeship packages</code></div>
+    <div class="card"><h3>What is still running</h3><p>Suspicious background processes and startup entries. It reports, and never kills or deletes.</p><code>safeship ps</code></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="tag">In practice</p>
+  <h2>A change that adds two typos and a strange download</h2>
+<pre><span class="bad">[RS-106]</span> high/medium -&gt; quarantine
+  &gt; "expres" is one letter from "express"
+<span class="bad">[RS-106]</span> high/medium -&gt; quarantine
+  &gt; "lodahs" is one letter from "lodash"
+<span class="bad">[RS-102]</span> high/medium -&gt; quarantine
+  &gt; helper: https://files.example.test/helper.tgz
+QUARANTINE: 3 finding(s)</pre>
+</section>
+
+<section class="wrap" id="limits">
+  <p class="tag">Before you trust it</p>
+  <h2>What it does not do</h2>
+  <ul>
+    <li><b>It does not catch everything.</b> It knows patterns and common tricks. A new attack can get past it.</li>
+    <li><b>It does not watch your machine all day.</b> The process check runs when you ask.</li>
+    <li><b>It does not replace care.</b> Code review, two-factor sign-in and keeping tokens out of plain files still matter.</li>
+    <li><b>It does not support Windows.</b> macOS and Linux only, and JavaScript dependencies only.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="install">
+  <p class="tag">Install</p>
+  <h2>About five minutes</h2>
+  <div class="two">
+<pre>git clone https://github.com/AbdlKabeer/safeship.git
+cd safeship
+npm install
+npm install -g ./packages/cli
+safeship doctor</pre>
+    <div class="card"><h3>You need git and Node 22.18 or newer</h3><p>Nothing changes on your machine until you run <span style="font-family:var(--mono)">safeship install</span>, and <span style="font-family:var(--mono)">safeship uninstall</span> puts your git settings back.</p>
+      <p style="margin-top:14px"><a href="https://github.com/AbdlKabeer/safeship/blob/main/docs/quickstart.md">Read the quick start</a></p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">safeship v0.2.0. MIT licence. Early software, built in public. <a href="https://github.com/AbdlKabeer/safeship/issues">Tell us what happened to you</a> (issues are public, so leave out sensitive details).</div></footer>
+
+<script>
+const stage = document.getElementById('stage'), button = document.getElementById('toggle');
+let raf = 0, idle = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const spot = (x, y, r) => { stage.style.setProperty('--x', x + 'px'); stage.style.setProperty('--y', y + 'px'); stage.style.setProperty('--r', r + 'px'); };
+// until someone touches it, sweep a light slowly over the hidden line
+function sweep(t) {
+  if (!idle) return;
+  const w = stage.clientWidth;
+  spot(w / 2 + Math.sin(t / 1600) * w * 0.38, stage.clientHeight * 0.76, 74);
+  raf = requestAnimationFrame(sweep);
+}
+if (idle) raf = requestAnimationFrame(sweep); else spot(stage.clientWidth * 0.4, stage.clientHeight * 0.76, 90);
+function follow(e) {
+  idle = false; cancelAnimationFrame(raf);
+  const b = stage.getBoundingClientRect();
+  spot(e.clientX - b.left, e.clientY - b.top, 100);
+}
+stage.addEventListener('pointermove', follow);
+stage.addEventListener('pointerdown', follow);
+button.addEventListener('click', () => {
+  const on = stage.classList.toggle('all');
+  button.setAttribute('aria-pressed', String(on));
+  button.textContent = on ? 'Hide it again' : 'Show what is hidden';
+});
+</script>
+</body>
+</html>
