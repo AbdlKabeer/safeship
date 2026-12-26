@@ -63,6 +63,23 @@ h3{font-size:22px;letter-spacing:-.02em;margin:16px 0 8px}.card p{color:var(--so
 pre{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:22px 24px;font:400 13px/1.9 var(--mono);overflow-x:auto}
 pre .bad{color:var(--red)}
 .narrow{max-width:760px;margin:0 auto}
+.demo{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.pane{position:relative;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 24px 50px rgba(18,18,18,.07)}
+.pane pre{border:0;border-radius:0;background:none;padding:18px 0}
+.ln{display:block;padding:0 20px;min-height:1.9em;white-space:pre-wrap;word-break:break-word;transition:opacity .45s,transform .45s,background-color .45s,box-shadow .45s}
+.find+.find{margin-top:14px}.ln.add.hit{background:#fdecea;box-shadow:inset 3px 0 var(--red)}
+.stamp{margin:0 20px 20px;display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:6px;padding:6px 12px;font:500 12px var(--mono);letter-spacing:.08em;transition:opacity .25s,transform .35s cubic-bezier(.2,2.2,.4,1)}
+.scanline{position:absolute;left:0;right:0;top:40px;height:44px;background:linear-gradient(transparent,rgba(20,50,79,.14));border-bottom:2px solid #14324f;opacity:0;pointer-events:none}
+.demo.scanning .scanline{opacity:1;animation:scan 1.3s ease-in-out infinite alternate}
+@keyframes scan{to{transform:translateY(200px)}}
+/* before its turn, each piece is hidden; without script everything simply shows */
+.demo.armed .add:not(.in){opacity:0;transform:translateX(-18px)}
+.demo.armed .find:not(.in){opacity:0;transform:translateY(12px)}
+.demo.armed .stamp:not(.in){opacity:0;transform:scale(1.6) rotate(-4deg)}
+.replay{text-align:center;margin-top:22px}
+/* sections drift up as they come into view */
+.rise{opacity:0;transform:translateY(22px)}
+.rise.seen{opacity:1;transform:none;transition:opacity .6s,transform .6s}
 .two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
 .two>*{min-width:0}
 ul{list-style:none;border-top:1px solid var(--line)}li{display:flex;gap:22px;padding:18px 0;border-bottom:1px solid var(--line);color:var(--soft)}li b{color:var(--ink);font-weight:600}
@@ -132,13 +149,22 @@ footer{margin-top:120px;border-top:1px solid var(--line);padding:30px 0 44px;col
 
 <section class="wrap">
   <div class="title"><p class="label">In practice</p><h2>A change that adds two typos and a strange download</h2></div>
-<pre class="narrow"><span class="bad">[RS-106]</span> high/medium -&gt; quarantine
-  &gt; "expres" is one letter from "express"
-<span class="bad">[RS-106]</span> high/medium -&gt; quarantine
-  &gt; "lodahs" is one letter from "lodash"
-<span class="bad">[RS-102]</span> high/medium -&gt; quarantine
-  &gt; helper: https://files.example.test/helper.tgz
-QUARANTINE: 3 finding(s)</pre>
+<div class="demo" id="demo">
+    <div class="pane">
+      <div class="bar"><span>package.json</span><span>incoming change</span></div>
+      <pre><span class="ln">{ "dependencies": {</span><span class="ln">    "react": "^19",</span><span class="ln add" data-at="1" data-hit="1">+   "expres": "^4",</span><span class="ln add" data-at="2" data-hit="2">+   "lodahs": "^4",</span><span class="ln add" data-at="3" data-hit="3">+   "helper": "https://files.example.test/helper.tgz"</span><span class="ln">} }</span></pre>
+    </div>
+    <div class="pane">
+      <div class="bar"><span>safeship scan</span><span id="state">done</span></div>
+      <div class="scanline" aria-hidden="true"></div>
+<pre><span class="ln find" data-f="1"><span class="bad">[RS-106]</span> high/medium -&gt; quarantine
+  &gt; "expres" is one letter from "express"</span><span class="ln find" data-f="2"><span class="bad">[RS-106]</span> high/medium -&gt; quarantine
+  &gt; "lodahs" is one letter from "lodash"</span><span class="ln find" data-f="3"><span class="bad">[RS-102]</span> high/medium -&gt; quarantine
+  &gt; helper: https://files.example.test/helper.tgz</span></pre>
+      <div class="stamp" data-f="4">QUARANTINE: 3 finding(s)</div>
+    </div>
+  </div>
+  <p class="replay"><button class="btn ghost" id="replay" type="button">Play it again</button></p>
 </section>
 
 <section class="wrap" id="limits">
@@ -186,6 +212,35 @@ function follow(e) {
 }
 stage.addEventListener('pointermove', follow);
 stage.addEventListener('pointerdown', follow);
+const demo = document.getElementById('demo'), state = document.getElementById('state'), replay = document.getElementById('replay');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+function play() {
+  timers.forEach(clearTimeout); timers = [];
+  demo.querySelectorAll('.in,.hit').forEach(el => el.classList.remove('in', 'hit'));
+  state.textContent = 'waiting';
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const add = n => demo.querySelector('[data-at="' + n + '"]');
+  [1, 2, 3].forEach(n => at(300 + n * 450, () => add(n).classList.add('in')));
+  at(2100, () => { demo.classList.add('scanning'); state.textContent = 'scanning'; });
+  [1, 2, 3].forEach(n => at(2200 + n * 900, () => { add(n).classList.add('hit'); demo.querySelector('[data-f="' + n + '"]').classList.add('in'); }));
+  at(5600, () => { demo.classList.remove('scanning'); demo.querySelector('.stamp').classList.add('in'); state.textContent = 'done'; });
+}
+if (calm || !('IntersectionObserver' in window)) {
+  replay.hidden = true;
+  demo.querySelectorAll('.add').forEach(el => el.classList.add('hit'));
+} else {
+  demo.classList.add('armed');
+  const once = (els, fn, threshold) => {
+    const o = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { fn(e.target); o.unobserve(e.target); } }), { threshold });
+    els.forEach(el => o.observe(el));
+  };
+  once([demo], play, 0.35);
+  replay.addEventListener('click', play);
+  const risers = document.querySelectorAll('.title, .card, ul.narrow li, .two > *');
+  risers.forEach((el, i) => { el.classList.add('rise'); el.style.transitionDelay = (i % 4) * 90 + 'ms'; });
+  once(risers, el => el.classList.add('seen'), 0.15);
+}
 button.addEventListener('click', () => {
   const on = stage.classList.toggle('all');
   button.setAttribute('aria-pressed', String(on));
