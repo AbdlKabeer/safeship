@@ -2,7 +2,7 @@
 
 Security for small engineering teams. Guard the developer, the repo and the running API, without an enterprise price tag or a security team.
 
-> **Status: early (v0.1.0), built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
+> **Status: early (v0.2.0), built in public.** Repo Guard scans and rolls back automatically through git hooks, checks dependencies, and can look for suspicious background processes (macOS and Linux). Runtime Guard's first version works but is in-memory only. See the [roadmap](#roadmap).
 
 ## Why
 
@@ -21,7 +21,7 @@ Scans what a `git pull`, clone or branch switch is about to bring in, without ch
 - An ignore file where **every entry needs a reason**. A `.guardignore` that arrives inside an incoming change is never trusted, because an attacker could use it to silence the scanner.
 - **Automatic protection:** `guard install` adds global git hooks. After a pull, merge, rebase, branch switch, fresh clone, cherry-pick or `git reset --hard`, the incoming change is scanned and a hostile one is rolled back. Rejected commits are kept under `refs/guard/quarantine/` so you can review them.
 - **Dependency and lockfile checks:** git or raw-URL dependencies, lockfiles pointing at unfamiliar hosts, altered package contents, new install scripts, likely typosquats, and startup scripts that run a hidden loader. All offline.
-- **Installed packages:** `guard packages` looks inside `node_modules` for known malware patterns and lists what runs at install time (in `main`, not yet in a release).
+- **Installed packages:** `guard packages` looks inside `node_modules` for known malware patterns and lists what runs at install time.
 - **Background process check:** `guard ps` looks for suspicious running processes, their outside connections, and startup entries (LaunchAgents, cron, shell files). It only reports; it never kills or deletes anything.
 - Local only: your source code is never sent anywhere.
 
@@ -128,7 +128,7 @@ False positives matter as much as misses. If a rule flags something legitimate, 
 3. Dependency, lockfile and startup-script checks (done).
 4. Background process and persistence check, `guard ps` (done, early).
 5. Documentation, CI and first tagged release, v0.1.0 (done).
-6. Scanning inside installed packages (done, early; in the next release).
+6. Scanning inside installed packages (done, early), released in v0.2.0.
 7. **Next:** a shared alert pipeline, persistent storage and a dashboard.
 8. A GitHub App for pull request and dependency scanning.
 

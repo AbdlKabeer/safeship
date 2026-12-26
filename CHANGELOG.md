@@ -6,6 +6,8 @@ still change between releases.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 - **`safeship packages [dir]`**: looks inside installed packages (`node_modules`, including nested, scoped and pnpm layouts) for high-confidence malware patterns and disguised asset files, lists packages that run a script at install time, and flags install scripts that download or hide what they run (RS-107). Reads files only; nothing is executed. It is not part of the git hooks.
 
